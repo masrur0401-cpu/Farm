@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Птичья Ферма 🐔</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://tgbots-adsgram.b-cdn.net/sdk/index.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --rare:#4da3ff; --epic:#b96bff; --legend:#ffc93d; --ur:#ff5a5a;
+  --green:#39d353;
+  --panel:#222a40; --panel2:#171d2e;
+  --text:#f2e9d8; --muted:#b3a68c;
+  --gold:#ffd76e; --orange:#ff9a3d;
+}
+html,body{height:100%}
+body{
+  font-family:'PT Sans',Arial,sans-serif;color:var(--text);
+  background:
+    radial-gradient(900px 480px at 85% -8%, rgba(122,92,224,.30), transparent 60%),
+    radial-gradient(800px 420px at 6% 10%, rgba(42,160,120,.18), transparent 55%),
+    radial-gradient(1000px 700px at 50% 112%, rgba(255,150,60,.14), transparent 60%),
+    linear-gradient(180deg,#141b2e 0%,#101524 45%,#0b0f1a 100%);
+  background-attachment:fixed;
+  min-height:100vh;overflow-x:hidden;
+}
+.wrap{max-width:520px;margin:0 auto;padding:10px 12px 28px}
+
+/* ---------- Блестящие рамки ---------- */
+@keyframes sheen{0%{transform:translateX(-180%) skewX(-20deg)}45%,100%{transform:translateX(380%) skewX(-20deg)}}
+.shiny{position:relative;overflow:hidden}
+.shiny::after{
+  content:'';position:absolute;top:-60%;bottom:-60%;left:0;width:34%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:translateX(-180%) skewX(-20deg);animation:sheen 3.4s infinite;pointer-events:none;
+}
+.shiny.s2::after{animation-delay:1.2s}
+.shiny.s3::after{animation-delay:2.3s}
+
+/* ---------- Шапка ---------- */
+header{display:flex;justify-content:space-between;align-items:stretch;gap:8px;margin-bottom:10px}
+.profile{
+  flex:1;display:flex;align-items:center;gap:8px;cursor:pointer;
+  border:2px solid transparent;border-radius:14px;padding:6px 10px;
+  background:linear-gradient(160deg,#262f4a,#181f32) padding-box,
+    linear-gradient(120deg,#f5c542,#ff9a3d,#7fb8ff,#f5c542) border-box;
+  box-shadow:0 4px 12px rgba(0,0,0,.45),0 0 12px rgba(255,180,80,.18),inset 0 1px 0 rgba(255,255,255,.14);
+}
+.profile .ava{font-size:24px}
+.profile .pstat{font-size:12px;line-height:1.35;color:#c9bda2}
+.profile .pstat b{color:#fff;font-size:13px}
+.goldchip{
+  display:flex;align-items:center;gap:6px;padding:6px 13px;border-radius:14px;
+  background:linear-gradient(#ffe28a,#f4b73f);
+  border:2px solid #d99318;
+  box-shadow:0 4px 0 #a87212,0 0 16px rgba(255,200,90,.35),inset 0 2px 0 #fff3c2;
+  font-weight:bold;font-size:17px;color:#5c3d05;white-space:nowrap;
+}
+.goldchip .coin{font-size:19px}
+
+/* ---------- Вкладки ---------- */
+.tabs{display:flex;gap:8px;margin:2px 0 12px}
+.tab{
+  flex:1;padding:10px 6px;border-radius:13px;border:2px solid transparent;cursor:pointer;
+  font-size:16px;font-weight:bold;color:#eaffe8;font-family:inherit;
+  background:linear-gradient(#356e3e,#1f4a27) padding-box,
+    linear-gradient(120deg,#8dff9e,#39d353,#1f7a35,#8dff9e) border-box;
+  box-shadow:0 4px 0 rgba(0,0,0,.4),0 0 12px rgba(57,211,83,.22),inset 0 2px 0 rgba(255,255,255,.18);
+  transition:transform .12s;
+}
+.tab:active{transform:translateY(2px)}
+.tab.off{
+  background:linear-gradient(#262d3d,#1a2030) padding-box,
+    linear-gradient(120deg,#5c687f,#8a97b0,#5c687f) border-box;
+  box-shadow:0 4px 0 rgba(0,0,0,.4);color:#9aa5ba;
+}
+
+/* ---------- Панель действий ---------- */
+.actionbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.btn{
+  border-radius:13px;border:2px solid transparent;cursor:pointer;font-family:inherit;
+  background:linear-gradient(#ffc258,#f08a1d) padding-box,
+    linear-gradient(120deg,#ffe29a,#ffb64d,#ff8a2a,#ffe29a) border-box;
+  box-shadow:0 4px 0 rgba(120,60,0,.65),0 0 14px rgba(255,160,60,.30),inset 0 2px 0 rgba(255,255,255,.4);
+  color:#3a1d00;font-weight:bold;font-size:15px;padding:11px 8px;
+  transition:transform .12s, box-shadow .12s;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(120,60,0,.65),inset 0 2px 0 rgba(255,255,255,.4)}
+.btn.green{
+  background:linear-gradient(#7ee787,#2f9e46) padding-box,
+    linear-gradient(120deg,#c8ffd0,#4ade80,#15803d,#c8ffd0) border-box;
+  box-shadow:0 4px 0 rgba(10,60,20,.65),0 0 14px rgba(57,211,83,.30),inset 0 2px 0 rgba(255,255,255,.4);
+  color:#0d3d10;
+}
+.btn.green:active{box-shadow:0 1px 0 rgba(10,60,20,.65),inset 0 2px 0 rgba(255,255,255,.4)}
+.btn.small{font-size:13px;padding:8px 12px}
+.btn:disabled,.btn.dim{filter:grayscale(.7) brightness(.7);pointer-events:none}
+
+/* ---------- Корзина ---------- */
+.basket{
+  display:flex;align-items:center;gap:12px;margin-bottom:12px;
+  border:2px solid transparent;border-radius:15px;padding:10px 14px;
+  background:linear-gradient(160deg,#262f4a,#181f32) padding-box,
+    linear-gradient(120deg,#f5c542,#ff9a3d,#7fb8ff,#f5c542) border-box;
+  box-shadow:0 4px 12px rgba(0,0,0,.45),0 0 12px rgba(255,180,80,.15),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.basket .begg{font-size:38px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.basket .bt{font-size:15px;font-weight:bold;color:var(--muted)}
+.basket .bval{font-size:24px;font-weight:bold;color:var(--gold);text-shadow:0 0 10px rgba(255,215,110,.35)}
+
+/* ---------- Слоты ---------- */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{
+  aspect-ratio:3/2;border-radius:14px;border:3px solid transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;position:relative;overflow:hidden;cursor:default;
+  background:linear-gradient(160deg,#20301f,#131b12) padding-box,
+    linear-gradient(135deg,#39d353,#a4ffae,#39d353) border-box;
+  box-shadow:0 0 14px rgba(57,211,83,.20),0 5px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.10);
+}
+.slot .tag{
+  position:absolute;top:5px;left:50%;transform:translateX(-50%);
+  font-size:11px;font-weight:bold;letter-spacing:.5px;padding:2px 9px;border-radius:8px;
+  color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5);white-space:nowrap;
+}
+.slot.rare .tag{background:var(--rare)}
+.slot.epic .tag{background:var(--epic)}
+.slot.legend .tag{background:var(--legend);color:#4d3200}
+.slot.ur .tag{background:var(--ur)}
+.slot .bird{font-size:36px;line-height:1;margin-top:2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.slot .eggs{font-size:13px;font-weight:bold;color:var(--gold);margin-top:2px}
+.slot .timer{font-size:12px;font-weight:bold;color:#7ee787;background:rgba(57,211,83,.14);border-radius:8px;padding:1px 8px;margin-bottom:4px}
+.slot.filled{cursor:pointer}
+.slot.filled:active{transform:scale(.97)}
+.slot.rare{
+  background:linear-gradient(160deg,#1a2745,#101830) padding-box,
+    linear-gradient(135deg,#4da3ff,#a8d4ff,#4da3ff) border-box;
+  box-shadow:0 0 16px rgba(77,163,255,.28),0 5px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.slot.epic{
+  background:linear-gradient(160deg,#251a3d,#170f2a) padding-box,
+    linear-gradient(135deg,#b96bff,#e2b3ff,#b96bff) border-box;
+  box-shadow:0 0 16px rgba(185,107,255,.30),0 5px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.slot.legend{
+  background:linear-gradient(160deg,#33270f,#211806) padding-box,
+    linear-gradient(135deg,#ffc93d,#ffe9a8,#ffc93d) border-box;
+  box-shadow:0 0 18px rgba(255,201,61,.32),0 5px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.slot.ur{
+  background:linear-gradient(160deg,#3a1414,#260c0c) padding-box,
+    linear-gradient(135deg,#ff5a5a,#ffb3a0,#ff5a5a) border-box;
+  box-shadow:0 0 20px rgba(255,90,90,.36),0 5px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.slot.legend,.slot.ur{animation:glowPulse 2.4s ease-in-out infinite alternate}
+@keyframes glowPulse{from{filter:brightness(1)}to{filter:brightness(1.18)}}
+.slot.empty{
+  border:3px solid transparent;
+  background:linear-gradient(160deg,#1a2418,#121812) padding-box,
+    linear-gradient(135deg,rgba(57,211,83,.45),rgba(164,255,174,.65),rgba(57,211,83,.45)) border-box;
+  box-shadow:0 0 10px rgba(57,211,83,.14),0 4px 8px rgba(0,0,0,.4);
+}
+.slot.empty .emptyhint{font-size:12px;color:#7ee787;font-weight:bold}
+.slot.locked{
+  border:3px solid transparent;
+  background:linear-gradient(160deg,#1e2330,#161b26) padding-box,
+    linear-gradient(135deg,#454f66,#6b7690,#454f66) border-box;
+  box-shadow:0 4px 8px rgba(0,0,0,.35);
+}
+.slot.locked.first{cursor:pointer}
+.slot.locked.first:active{transform:scale(.97)}
+.plus{
+  width:40px;height:40px;border-radius:12px;border:2px solid transparent;cursor:pointer;
+  background:linear-gradient(#7ee787,#2f9e46) padding-box,
+    linear-gradient(120deg,#c8ffd0,#4ade80,#15803d,#c8ffd0) border-box;
+  box-shadow:0 3px 0 rgba(10,60,20,.6),0 0 12px rgba(57,211,83,.35),inset 0 2px 0 rgba(255,255,255,.4);
+  color:#0d3d10;font-size:24px;font-weight:bold;line-height:1;font-family:inherit;
+}
+
+/* ---------- Инвентарь ---------- */
+.actionbar .invbtn{
+  grid-column:1/-1;
+  background:linear-gradient(#9a6ce0,#6f42b8) padding-box,
+    linear-gradient(120deg,#e2c4ff,#a97ce0,#5b2f96,#e2c4ff) border-box;
+  box-shadow:0 4px 0 rgba(50,15,90,.65),0 0 14px rgba(150,90,220,.30),inset 0 2px 0 rgba(255,255,255,.35);
+  color:#fff;
+}
+.actionbar .invbtn:active{box-shadow:0 1px 0 rgba(50,15,90,.65),inset 0 2px 0 rgba(255,255,255,.35)}
+.invrow{cursor:pointer;transition:transform .12s}
+.invrow:active{transform:scale(.97)}
+.invempty{text-align:center;color:var(--muted);font-size:14px;padding:12px 0}
+.minv{font-size:12px;color:#cf9aff;margin-top:2px;font-weight:bold}
+
+/* ---------- Магазин ---------- */
+.shopcard{
+  border:2px solid transparent;border-radius:15px;padding:12px;margin-bottom:14px;
+  background:linear-gradient(160deg,#232b42,#181e30) padding-box,
+    linear-gradient(120deg,#f5c542,#ff9a3d,#7fb8ff,#f5c542) border-box;
+  box-shadow:0 5px 14px rgba(0,0,0,.45),0 0 12px rgba(255,180,80,.15),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.shopcard h2{font-size:18px;margin-bottom:10px;color:#ffe9b8}
+.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pack{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  border:2px solid transparent;border-radius:12px;
+  padding:7px 4px;cursor:pointer;
+  background:linear-gradient(160deg,#2b3450,#1b2134) padding-box,
+    linear-gradient(120deg,#ffd76e,#ff9a3d,#c48bff,#ffd76e) border-box;
+  box-shadow:0 3px 8px rgba(0,0,0,.4),0 0 10px rgba(255,180,90,.18),inset 0 1px 0 rgba(255,255,255,.14);
+  transition:transform .12s;
+}
+.pack:active{transform:translateY(2px)}
+.pack .pe{font-size:17px;line-height:1.2}
+.pack .pn{font-weight:bold;font-size:12px}
+.pack .pp{font-weight:bold;font-size:13px;color:var(--gold)}
+.pack .save{font-size:10px;color:#7ee787;font-weight:bold}
+.adcard{text-align:center}
+.adcard .btn{width:100%}
+.adnote{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* ---------- Инфо о яйцах ---------- */
+.infotitle{font-size:14px;font-weight:bold;color:var(--gold);margin:12px 0 8px}
+.inforow{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:7px 10px;background:rgba(255,255,255,.05);
+  border:1.5px solid rgba(255,255,255,.13);border-radius:10px;margin-bottom:6px;
+}
+.inforow .tbadge{min-width:86px;text-align:center}
+.inforow b{font-size:13px;color:var(--text);white-space:nowrap}
+.infotype{display:flex;align-items:center;gap:8px;margin:10px 0 5px}
+.tbadge{font-size:11px;font-weight:bold;color:#fff;padding:3px 10px;border-radius:8px;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.trate{font-size:12px;color:var(--muted)}
+.infobirds{display:flex;flex-wrap:wrap;gap:6px}
+.bchip{
+  background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);border-radius:10px;padding:5px 9px;
+  font-size:13px;color:var(--text);box-shadow:0 2px 5px rgba(0,0,0,.35);
+}
+
+/* ---------- Модалки ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(5,8,16,.72);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;z-index:100;padding:18px;
+}
+.overlay[hidden]{display:none}
+.modal{
+  width:100%;max-width:340px;
+  border:3px solid transparent;border-radius:18px;padding:18px 16px;
+  background:linear-gradient(160deg,#2a3352,#1a2136) padding-box,
+    linear-gradient(120deg,#f5c542,#ff9a3d,#7fb8ff,#f5c542) border-box;
+  box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 22px rgba(255,180,80,.20),inset 0 2px 0 rgba(255,255,255,.14);
+  animation:pop .28s cubic-bezier(.2,1.4,.4,1);
+  max-height:82vh;overflow-y:auto;
+}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h3{text-align:center;font-size:18px;margin-bottom:10px;color:#ffe9b8}
+.modal .mrow{display:flex;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px dashed rgba(255,255,255,.16);font-size:14px;color:var(--muted)}
+.modal .mrow b{font-size:14px;color:#fff}
+.modal .mactions{display:flex;gap:8px;margin-top:14px}
+.modal .mactions .btn{flex:1}
+.mbird{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:12px;margin:6px 0}
+.mbird .me{font-size:30px}
+.mbird .mn{font-weight:bold;font-size:15px}
+.mbird .mr{font-size:12px;font-weight:bold;color:#fff;border-radius:8px;padding:2px 8px;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.mgold{font-size:26px;font-weight:bold;text-align:center;color:var(--gold);padding:8px 0;text-shadow:0 0 12px rgba(255,215,110,.35)}
+.mfail{font-size:12px;color:#ff8a7a;margin-top:2px}
+.center{text-align:center}
+/* Реклама-заглушка */
+.adfake{background:linear-gradient(160deg,#232a44,#141a2c) padding-box,linear-gradient(120deg,#f5c542,#ff9a3d,#7fb8ff,#f5c542) border-box;color:#fff;text-align:center}
+.adfake h3{color:#fff}
+.adfake .adbig{font-size:64px;margin:14px 0;animation:bob 1s infinite ease-in-out}
+.adfake p{font-size:14px;color:#aab3c5;margin-bottom:10px}
+@keyframes bob{50%{transform:translateY(-8px)}}
+
+.mlvl{
+  display:inline-block;font-size:12px;font-weight:bold;color:#4d3200;
+  background:linear-gradient(#ffe28a,#f4b73f);border:2px solid #d99318;border-radius:8px;
+  padding:2px 8px;margin-left:4px;text-shadow:0 1px 1px rgba(255,255,255,.35);
+  box-shadow:0 2px 5px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.btn[hidden]{display:none}
+
+/* ---------- Яйцо-анимация ---------- */
+#eggStage{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(6,9,18,.66)}
+#eggStage[hidden]{display:none}
+.eggBig{font-size:110px;animation:crack 1.4s ease-in forwards;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+@keyframes crack{
+  0%{transform:scale(.4) rotate(0)}
+  20%{transform:scale(1.1) rotate(-8deg)}
+  35%{transform:scale(1.05) rotate(8deg)}
+  50%{transform:scale(1.12) rotate(-10deg)}
+  65%{transform:scale(1.05) rotate(10deg)}
+  80%{transform:scale(1.2) rotate(-4deg)}
+  100%{transform:scale(1.35) rotate(0);filter:brightness(1.6) drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+}
+.eggHint{color:#fff;font-weight:bold;font-size:16px;margin-top:12px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+
+/* ---------- Частицы и тосты ---------- */
+.pt{position:fixed;pointer-events:none;z-index:300;font-size:22px;animation:fly 1.1s ease-out forwards;filter:drop-shadow(0 0 6px rgba(255,220,120,.5))}
+@keyframes fly{
+  from{transform:translate(0,0) scale(1);opacity:1}
+  to{transform:translate(var(--dx),var(--dy)) scale(.25) rotate(var(--rot));opacity:0}
+}
+#toasts{position:fixed;left:0;right:0;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:400;pointer-events:none}
+.toast{
+  background:linear-gradient(#3d2f1a,#241a0c);color:#ffe9b8;font-weight:bold;font-size:14px;
+  border:2px solid #f5c542;border-radius:12px;padding:9px 16px;
+  box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 14px rgba(255,200,90,.25),inset 0 1px 0 rgba(255,255,255,.2);
+  animation:toastIn .25s ease-out;
+}
+.toast.out{animation:toastOut .4s forwards}
+@keyframes toastIn{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes toastOut{to{transform:translateY(10px);opacity:0}}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="profile" id="profileBtn" role="button" tabindex="0">
+      <span class="ava">🧑‍🌾</span>
+      <span class="pstat">Фермер<br><b id="pMini">🥚 0 · 🐦 5</b></span>
+    </div>
+    <div class="goldchip shiny s2"><span class="coin">🪙</span><span id="goldVal">0</span></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab shiny" id="tabFarm" data-page="farm">🐔 Ферма</button>
+    <button class="tab shiny s2 off" id="tabShop" data-page="shop">🛒 Магазин</button>
+  </nav>
+
+  <main id="pageFarm">
+    <div class="actionbar">
+      <button class="btn shiny" id="btnEggs">🥚 Яйца: <span id="basketTop">0</span></button>
+      <button class="btn green shiny s2" id="btnCollect">✋ Собрать яйца</button>
+      <button class="btn invbtn shiny s3" id="btnInv">🎒 Инвентарь: <span id="invCount">0</span></button>
+    </div>
+    <div class="basket">
+      <span class="begg">🧺</span>
+      <div><div class="bt">Корзина яиц</div><div class="bval">🥚 <span id="basketVal">0</span></div></div>
+    </div>
+    <div class="grid" id="slots"></div>
+  </main>
+
+  <main id="pageShop" hidden>
+    <div class="shopcard">
+      <h2>🥚 Яйца за золото</h2>
+      <div class="packs" id="packs"></div>
+    </div>
+    <div class="shopcard adcard">
+      <h2>🎬 Бесплатные яйца</h2>
+      <button class="btn green shiny" id="btnAd">🎬 Смотреть рекламу</button>
+      <div class="adnote">Посмотрите ролик — и птичья ферма подарит вам 5 свежих яиц!</div>
+    </div>
+    <div class="shopcard">
+      <h2>🥚 Что внутри яиц</h2>
+      <div id="eggInfo"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Профиль -->
+<div class="overlay" id="mProfile" hidden>
+  <div class="modal">
+    <h3>🧑‍🌾 Профиль фермера</h3>
+    <div class="mrow"><span>Яиц собрано всего</span><b id="pfEggs">0</b></div>
+    <div class="mrow"><span>Птиц на ферме</span><b id="pfBirds">0</b></div>
+    <div class="mrow"><span>Птиц продано</span><b id="pfSold">0</b></div>
+    <div class="mrow"><span style="color:#4d8fc7;font-weight:bold">РЕДКИЕ</span><b id="pfRare">0</b></div>
+    <div class="mrow"><span style="color:#9b4fe0;font-weight:bold">EPIC</span><b id="pfEpic">0</b></div>
+    <div class="mrow"><span style="color:#d68f00;font-weight:bold">LEGEND</span><b id="pfLegend">0</b></div>
+    <div class="mrow"><span style="color:#e04747;font-weight:bold">UR</span><b id="pfUr">0</b></div>
+    <div class="mactions"><button class="btn small" onclick="closeModal('mProfile')">Закрыть</button></div>
+  </div>
+</div>
+
+<!-- Разбить яйца -->
+<div class="overlay" id="mEggs" hidden>
+  <div class="modal">
+    <h3>🥚 Ваши яйца</h3>
+    <div class="mgold">В корзине: <span id="eggsModal">0</span> шт.</div>
+    <div class="mactions">
+      <button class="btn small" id="btnOpen1">Разбить 1</button>
+      <button class="btn green small" id="btnOpenAll">Разбить все</button>
+      <button class="btn small" onclick="closeModal('mEggs')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Инвентарь -->
+<div class="overlay" id="mInv" hidden>
+  <div class="modal">
+    <h3>🎒 Инвентарь птиц</h3>
+    <div id="invList"></div>
+    <div class="mactions"><button class="btn small" onclick="closeModal('mInv')">Закрыть</button></div>
+  </div>
+</div>
+
+<!-- Птица из инвентаря -->
+<div class="overlay" id="mPlace" hidden>
+  <div class="modal">
+    <h3>🐦 Птица из инвентаря</h3>
+    <div class="mbird" id="placeBody"></div>
+    <div class="mactions">
+      <button class="btn green small" id="btnPlace">Поставить в слот</button>
+      <button class="btn small" id="btnSellInv">Продать</button>
+    </div>
+    <div class="mactions"><button class="btn small" onclick="closeModal('mPlace')">Назад</button></div>
+  </div>
+</div>
+
+<!-- Покупка слота -->
+<div class="overlay" id="mSlot" hidden>
+  <div class="modal">
+    <h3>➕ Новый слот</h3>
+    <div class="center" style="font-size:38px">🏠</div>
+    <div class="mgold">Цена: <span id="slotPrice">0</span> 🪙</div>
+    <div class="mactions">
+      <button class="btn green small" id="btnBuySlot">Купить слот</button>
+      <button class="btn small" onclick="closeModal('mSlot')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Карточка птицы -->
+<div class="overlay" id="mSell" hidden>
+  <div class="modal">
+    <h3>🐦 Птица фермы</h3>
+    <div class="mbird" id="sellBody"></div>
+    <div class="mactions">
+      <button class="btn green small" id="btnUp">Улучшить</button>
+      <button class="btn small" id="btnSell">Продать</button>
+    </div>
+    <div class="mactions"><button class="btn small" onclick="closeModal('mSell')">Закрыть</button></div>
+  </div>
+</div>
+
+<!-- Результат открытия -->
+<div class="overlay" id="mResult" hidden>
+  <div class="modal" id="resultBody"></div>
+</div>
+
+<!-- Заглушка рекламы -->
+<div class="overlay" id="mAd" hidden>
+  <div class="modal adfake">
+    <h3>Реклама</h3>
+    <div class="adbig" id="adEmoji">📺</div>
+    <p>Ваше яйцо уже готовится...</p>
+    <div class="mgold" style="color:#ffd76e" id="adTimer">3</div>
+  </div>
+</div>
+
+<!-- Анимация яйца -->
+<div id="eggStage" hidden>
+  <div class="eggBig">🥚</div>
+  <div class="eggHint">Разбиваем яйцо...</div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+'use strict';
+/* ================= ДАННЫЕ ================= */
+const RARITIES = {
+  rare:  {label:'РЕДКИЙ', color:'#3b82f6', rate:3600000, sell:100},
+  epic:  {label:'EPIC',   color:'#a855f7', rate:1800000, sell:500},
+  legend:{label:'LEGEND', color:'#e8a013', rate:600000,  sell:3000},
+  ur:    {label:'UR',     color:'#ef4444', rate:300000,  sell:10000}
+};
+const BIRDS = {
+  rare:  [{e:'🐔',n:'Курочка'},{e:'🦆',n:'Уточка'},{e:'🕊️',n:'Голубь'},{e:'🐧',n:'Пингвинчик'}],
+  epic:  [{e:'🦜',n:'Попугай'},{e:'🦢',n:'Лебедь'},{e:'🦚',n:'Павлин'}],
+  legend:[{e:'🦉',n:'Филин'},{e:'🦅',n:'Орёл'}],
+  ur:    [{e:'🦩',n:'Фламинго'}]
+};
+const PACKS = [{n:1,p:500},{n:5,p:2200},{n:10,p:4000},{n:50,p:17000},{n:100,p:30000}];
+const MAX_SLOTS = 30, INITIAL_SLOTS = 5, START_BIRDS = 5;
+const AD_DAILY = 50;
+const LVL_MAX = 20;
+const AD_BLOCK_ID = 'BLOCK_ID'; // id рекламного блока AdsGram
+const KEY = 'farmGame_v1';
+
+/* ================= СОСТОЯНИЕ ================= */
+function makeBird(type){
+  const arr = BIRDS[type];
+  const t = arr[Math.floor(Math.random()*arr.length)];
+  return {t:type, e:t.e, n:t.n, lvl:0, c:0, at:Date.now()+RARITIES[type].rate};
+}
+function newState(){
+  const s = {gold:0, basket:0, lifetime:0, sold:0, inv:[], ads:{d:'', c:0, last:0}, slots:[]};
+  for(let i=0;i<INITIAL_SLOTS;i++) s.slots.push(i<START_BIRDS ? makeBird('rare') : null);
+  return s;
+}
+let state = null;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ state = JSON.parse(raw); if(state && Array.isArray(state.slots) && state.slots.length<=MAX_SLOTS){ if(!Array.isArray(state.inv)) state.inv = []; const mig = b => { if(b && typeof b.lvl !== 'number') b.lvl = 0; }; state.slots.forEach(mig); state.inv.forEach(mig); return; } }
+  }catch(e){}
+  state = newState(); save();
+}
+
+/* Telegram */
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if(tg){ try{ tg.ready(); tg.expand(); }catch(e){} }
+function haptic(){ try{ tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); }catch(e){} }
+
+/* ================= ЗВУК ================= */
+let actx = null;
+function tone(f, d, type, vol, when){
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || 'square'; o.frequency.value = f;
+  g.gain.setValueAtTime(vol, when);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + d);
+  o.connect(g).connect(actx.destination);
+  o.start(when); o.stop(when + d + 0.02);
+}
+function snd(kind){
+  try{
+    if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime;
+    if(kind === 'click'){ tone(620, 0.06, 'square', 0.05, t); }
+    else if(kind === 'pop'){ tone(440, 0.05, 'triangle', 0.06, t); tone(880, 0.09, 'triangle', 0.05, t + 0.04); }
+    else if(kind === 'coin'){ tone(988, 0.07, 'square', 0.05, t); tone(1319, 0.13, 'square', 0.05, t + 0.07); }
+    else if(kind === 'success'){ [523, 659, 784].forEach((f, i) => tone(f, 0.14, 'triangle', 0.07, t + i * 0.08)); }
+    else if(kind === 'fail'){ tone(220, 0.18, 'sawtooth', 0.05, t); tone(160, 0.22, 'sawtooth', 0.04, t + 0.1); }
+  }catch(e){}
+}
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('button,[role="button"],.pack,.tab,.invrow,.profile');
+  if(el) snd('click');
+}, true);
+
+/* ================= РЕНДЕР ================= */
+let slotNodes = [];
+function renderSlots(){
+  const grid = document.getElementById('slots');
+  grid.innerHTML = '';
+  slotNodes = [];
+  const unlocked = state.slots.length;
+  for(let i=0;i<MAX_SLOTS;i++){
+    const d = document.createElement('div');
+    if(i<unlocked){
+      const b = state.slots[i];
+      if(b){
+        d.className = 'slot filled '+b.t;
+        d.setAttribute('role','button');
+        d.onclick = () => openSell(i);
+        const tag = document.createElement('div'); tag.className='tag'; tag.textContent = RARITIES[b.t].label + ' · Ур.' + b.lvl;
+        const bird = document.createElement('div'); bird.className='bird'; bird.textContent = b.e;
+        const eggs = document.createElement('div'); eggs.className='eggs'; eggs.innerHTML = '🥚 <span class="ec"></span>';
+        const timer = document.createElement('div'); timer.className='timer'; timer.innerHTML = '⏱ <span class="tt"></span>';
+        d.append(tag,bird,eggs,timer);
+      } else {
+        d.className = 'slot empty';
+        d.setAttribute('role','button');
+        d.onclick = () => openInv();
+        const h = document.createElement('div'); h.className='emptyhint'; h.textContent='Пусто';
+        d.appendChild(h);
+      }
+      slotNodes.push(d);
+    } else {
+      d.className = 'slot locked' + (i===unlocked ? ' first' : '');
+      if(i===unlocked){
+        d.setAttribute('role','button');
+        const p = document.createElement('button'); p.className='plus'; p.textContent='+'; p.setAttribute('aria-label','Купить слот');
+        p.onclick = (ev) => { ev.stopPropagation(); openBuySlot(); };
+        d.appendChild(p);
+      }
+      slotNodes.push(d);
+    }
+    grid.appendChild(d);
+  }
+  updateTimers();
+}
+function updateTimers(){
+  const now = Date.now();
+  for(let i=0;i<state.slots.length;i++){
+    const n = slotNodes[i]; if(!n) continue;
+    const b = state.slots[i]; if(!b) continue;
+    const ec = n.querySelector('.ec'), tt = n.querySelector('.tt');
+    if(ec) ec.textContent = b.c;
+    if(tt) tt.textContent = fmtTime(Math.max(0, b.at-now));
+  }
+}
+function fmtTime(ms){
+  const s = Math.ceil(ms/1000);
+  const h = Math.floor(s/3600), m = Math.floor(s%3600/60), sec = s%60;
+  const p = v => (v<10?'0':'')+v;
+  return h>0 ? h+':'+p(m)+':'+p(sec) : p(m)+':'+p(sec);
+}
+function renderTop(){
+  document.getElementById('goldVal').textContent = state.gold;
+  document.getElementById('basketTop').textContent = state.basket;
+  document.getElementById('basketVal').textContent = state.basket;
+  document.getElementById('invCount').textContent = state.inv.length;
+  let birds = 0, rare=0, epic=0, leg=0, ur=0;
+  state.slots.forEach(s=>{ if(s){ birds++; if(s.t==='rare')rare++; else if(s.t==='epic')epic++; else if(s.t==='legend')leg++; else ur++; }});
+  document.getElementById('pMini').textContent = '🥚 '+(state.lifetime+state.basket)+' · 🐦 '+birds;
+  document.getElementById('pfEggs').textContent = state.lifetime+state.basket;
+  document.getElementById('pfBirds').textContent = birds;
+  document.getElementById('pfSold').textContent = state.sold;
+  document.getElementById('pfRare').textContent = rare;
+  document.getElementById('pfEpic').textContent = epic;
+  document.getElementById('pfLegend').textContent = leg;
+  document.getElementById('pfUr').textContent = ur;
+}
+function renderShop(){
+  const box = document.getElementById('packs');
+  box.innerHTML = '';
+  PACKS.forEach((p,i)=>{
+    const d = document.createElement('div');
+    d.className = 'pack' + (i===PACKS.length-1 ? ' packs-last' : '');
+    d.setAttribute('role','button');
+    const save = p.n*500 - p.p;
+    d.innerHTML = '<div class="pe">'+'🥚'.repeat(Math.min(p.n,3))+(p.n>3?'×'+p.n:'')+'</div>'
+      + '<div class="pn">'+(p.n===1?'1 яйцо':p.n+' яиц')+'</div>'
+      + '<div class="pp">'+p.p+' 🪙</div>'
+      + (save>0?'<div class="save">выгода '+save+' 🪙</div>':'');
+    d.onclick = () => buyPack(i);
+    box.appendChild(d);
+  });
+}
+function renderInfo(){
+  const box = document.getElementById('eggInfo');
+  if(!box) return;
+  const rateTxt = {ur:'1 яйцо в 5 минут', legend:'1 яйцо в 10 минут', epic:'1 яйцо в 30 минут', rare:'1 яйцо в час'};
+  const drops = [
+    {label:RARITIES.ur.label,     color:RARITIES.ur.color,     ch:'0,1%'},
+    {label:RARITIES.legend.label, color:RARITIES.legend.color, ch:'1%'},
+    {label:RARITIES.epic.label,   color:RARITIES.epic.color,   ch:'4,89%'},
+    {label:RARITIES.rare.label,   color:RARITIES.rare.color,   ch:'45%'},
+    {label:'🪙 Золото',           color:'#8a7350',             ch:'49,01% · 50–100 🪙'}
+  ];
+  let h = '<div class="infotitle">Шанс выпадения</div>';
+  drops.forEach(d=>{
+    h += '<div class="inforow"><span class="tbadge" style="background:'+d.color+'">'+d.label+'</span><b>'+d.ch+'</b></div>';
+  });
+  h += '<div class="infotitle">Птицы внутри яиц</div>';
+  ['ur','legend','epic','rare'].forEach(t=>{
+    const r = RARITIES[t];
+    h += '<div class="infotype"><span class="tbadge" style="background:'+r.color+'">'+r.label+'</span><span class="trate">'+rateTxt[t]+'</span></div>';
+    h += '<div class="infobirds">';
+    BIRDS[t].forEach(b=>{ h += '<span class="bchip">'+b.e+' '+b.n+'</span>'; });
+    h += '</div>';
+  });
+  box.innerHTML = h;
+}
+function renderAll(){ renderTop(); renderSlots(); updateAdBtn(); if(!document.getElementById('mEggs').hidden) document.getElementById('eggsModal').textContent = state.basket; }
+
+/* ================= ДЕЙСТВИЯ ================= */
+function slotPrice(){ return 1000 * Math.pow(2, state.slots.length - INITIAL_SLOTS); }
+function openBuySlot(){
+  if(state.slots.length >= MAX_SLOTS){ toast('Максимум слотов уже есть 🏠'); return; }
+  document.getElementById('slotPrice').textContent = slotPrice().toLocaleString('ru-RU');
+  showModal('mSlot'); haptic();
+}
+function buySlot(){
+  const price = slotPrice();
+  if(state.gold < price){ toast('Не хватает золота 🪙'); snd('fail'); return; }
+  state.gold -= price;
+  state.slots.push(null);
+  save(); renderAll(); closeModal('mSlot');
+  burstAt(document.querySelector('.slot.locked') || document.getElementById('slots'), ['🏠','✨','⭐','🪙'], 14);
+  toast('Слот куплен! 🏠'); snd('coin'); haptic();
+}
+let sellIdx = -1;
+function upCost(lvl){ return Math.pow(2, lvl+1); }
+function countSame(b, excl){
+  let n = 0;
+  state.inv.forEach(x=>{ if(x && x.t===b.t && x.n===b.n) n++; });
+  state.slots.forEach((x,i)=>{ if(i!==excl && x && x.t===b.t && x.n===b.n) n++; });
+  return n;
+}
+function takeSame(b, need){
+  for(let k=0;k<need;k++){
+    const inv = state.inv.findIndex(x=>x && x.t===b.t && x.n===b.n);
+    if(inv >= 0){ state.inv.splice(inv,1); continue; }
+    const s = state.slots.findIndex(x=>x && x.t===b.t && x.n===b.n);
+    if(s >= 0) state.slots[s] = null; else return false;
+  }
+  return true;
+}
+function plural(n, one, few, many){
+  const m10 = n%10, m100 = n%100;
+  if(m10===1 && m100!==11) return one;
+  if(m10>=2 && m10<=4 && (m100<10 || m100>=20)) return few;
+  return many;
+}
+function openSell(i){
+  const b = state.slots[i]; if(!b) return;
+  sellIdx = i;
+  const r = RARITIES[b.t];
+  const have = countSame(b, i);
+  document.getElementById('sellBody').innerHTML =
+    '<span class="me">'+b.e+'</span><div><div class="mn">'+b.n+'</div>'
+    + '<span class="mr" style="background:'+r.color+'">'+r.label+'</span> <span class="mlvl">Ур. '+b.lvl+'</span>'
+    + '<div class="minv">Несёт '+(1+b.lvl)+' '+plural(1+b.lvl,'яйцо','яйца','яиц')+' за цикл</div>'
+    + '<div class="minv">Одинаковых есть: '+have+' (инвентарь и слоты)</div></div>';
+  const bu = document.getElementById('btnUp');
+  if(b.lvl < LVL_MAX){
+    const need = upCost(b.lvl);
+    bu.hidden = false;
+    bu.disabled = have < need;
+    bu.textContent = 'Улучшить: нужно ' + need.toLocaleString('ru-RU') + ' 🐦';
+    bu.onclick = () => levelUp(sellIdx);
+  } else {
+    bu.hidden = true;
+  }
+  const btn = document.getElementById('btnSell');
+  btn.textContent = 'Продать за ' + r.sell.toLocaleString('ru-RU') + ' 🪙';
+  btn.onclick = () => sellBird(i);
+  showModal('mSell'); haptic();
+}
+function levelUp(i){
+  const b = state.slots[i]; if(!b || b.lvl >= LVL_MAX) return;
+  const need = upCost(b.lvl);
+  if(countSame(b, i) < need){ toast('Нужно ' + need.toLocaleString('ru-RU') + ' одинаковых 🐦'); snd('fail'); return; }
+  takeSame(b, need);
+  b.lvl++;
+  save(); renderAll(); closeModal('mSell');
+  burstAt(slotNodes[i] || document.body, ['🐦','⭐','✨','🥚'], 16);
+  toast(b.n + ' — теперь Ур.' + b.lvl + '! 🐦');
+  snd('success'); haptic();
+}
+function sellBird(i){
+  const b = state.slots[i]; if(!b) return;
+  state.gold += RARITIES[b.t].sell;
+  state.sold++;
+  snd('coin');
+  const node = slotNodes[i];
+  state.slots[i] = null;
+  save(); renderAll(); closeModal('mSell');
+  burstAt(node, ['🪙','💰','⭐'], 12);
+  toast('+' + RARITIES[b.t].sell.toLocaleString('ru-RU') + ' золота 🪙'); haptic();
+}
+function hasFreeSlot(){ return state.slots.length < MAX_SLOTS && state.slots.some(s=>!s); }
+function openInv(){
+  const box = document.getElementById('invList');
+  box.innerHTML = '';
+  if(state.inv.length === 0){
+    const d = document.createElement('div');
+    d.className = 'invempty';
+    d.textContent = 'Пусто — все птицы в слотах 🐦';
+    box.appendChild(d);
+  }
+  state.inv.forEach((b, idx)=>{
+    const r = RARITIES[b.t];
+    const d = document.createElement('div');
+    d.className = 'mbird invrow';
+    d.setAttribute('role','button');
+    d.innerHTML = '<span class="me">'+b.e+'</span><div><div class="mn">'+b.n+'</div>'
+      + '<span class="mr" style="background:'+r.color+'">'+r.label+'</span>'
+      + (hasFreeSlot() ? '' : '<div class="minv">Свободных слотов нет</div>')
+      + '</div>';
+    d.onclick = () => openPlace(idx);
+    box.appendChild(d);
+  });
+  showModal('mInv'); haptic();
+}
+let invIdx = -1;
+function openPlace(idx){
+  const b = state.inv[idx]; if(!b) return;
+  invIdx = idx;
+  const r = RARITIES[b.t];
+  const free = state.slots.findIndex(s=>!s);
+  document.getElementById('placeBody').innerHTML = '<span class="me">'+b.e+'</span><div><div class="mn">'+b.n+'</div><span class="mr" style="background:'+r.color+'">'+r.label+'</span></div>';
+  const bp = document.getElementById('btnPlace');
+  if(free >= 0){
+    bp.disabled = false;
+    bp.textContent = 'Поставить в слот';
+    bp.onclick = () => placeBird(invIdx);
+  } else {
+    bp.disabled = true;
+    bp.textContent = state.slots.length >= MAX_SLOTS ? 'Слоты закончились' : 'Все слоты заняты';
+  }
+  const bs = document.getElementById('btnSellInv');
+  bs.textContent = 'Продать за ' + r.sell.toLocaleString('ru-RU') + ' 🪙';
+  bs.onclick = () => sellInv(invIdx);
+  showModal('mPlace'); haptic();
+}
+function placeBird(idx){
+  const b = state.inv[idx]; if(!b) return;
+  const free = state.slots.findIndex(s=>!s);
+  if(free < 0){ toast('Свободных слотов нет 🏠'); snd('fail'); return; }
+  const name = b.n;
+  state.inv.splice(idx,1);
+  state.slots[free] = b;
+  save(); renderAll(); closeModal('mPlace'); closeModal('mInv');
+  burstAt(slotNodes[free], ['🐦','⭐','✨'], 12);
+  toast(name + ' поселилась в слоте! 🐦'); snd('success'); haptic();
+}
+function sellInv(idx){
+  const b = state.inv[idx]; if(!b) return;
+  const r = RARITIES[b.t];
+  state.gold += r.sell;
+  state.sold++;
+  snd('coin');
+  state.inv.splice(idx,1);
+  save(); renderAll(); closeModal('mPlace'); closeModal('mInv');
+  burstAt(document.getElementById('btnInv') || document.body, ['🪙','💰','⭐'], 12);
+  toast('+' + r.sell.toLocaleString('ru-RU') + ' золота 🪙'); haptic();
+}
+function buyPack(i){
+  const p = PACKS[i];
+  if(state.gold < p.p){ toast('Не хватает золота 🪙'); snd('fail'); return; }
+  state.gold -= p.p;
+  state.basket += p.n;
+  save(); renderTop(); updateAdBtn();
+  burstAt(document.querySelectorAll('.pack')[i], ['🥚','✨','🪙'], Math.min(10+p.n, 20));
+  toast('+' + p.n + ' 🥚'); snd('coin'); haptic();
+}
+function collectAll(){
+  let total = 0;
+  state.slots.forEach(s=>{ if(s && s.c>0){ total += s.c; s.c = 0; } });
+  if(total === 0){ toast('Яйца ещё не созрели ⏳'); snd('fail'); return; }
+  state.basket += total;
+  save(); renderAll();
+  burstAt(document.querySelector('.basket'), ['🥚','⭐','✨'], Math.min(8+total, 22));
+  toast('+' + total + ' яиц 🥚'); snd('success'); haptic();
+}
+
+/* ================= ЯЙЦА ================= */
+function rollEgg(){
+  const r = Math.random()*100;
+  if(r < 0.1) return 'ur';
+  if(r < 1.1) return 'legend';
+  if(r < 5.99) return 'epic';
+  if(r < 50.99) return 'rare';
+  return 'gold';
+}
+function applyReward(r){
+  state.lifetime++;
+  if(r === 'gold'){
+    const amt = 50 + Math.floor(Math.random()*51);
+    state.gold += amt;
+    return {kind:'gold', amt:amt};
+  }
+  const b = makeBird(r);
+  const free = state.slots.findIndex(s => !s);
+  if(free >= 0){ state.slots[free] = b; return {kind:'bird', b:b, fail:false}; }
+  state.inv.push(b);
+  return {kind:'bird', b:b, fail:true};
+}
+function openOne(){
+  if(state.basket < 1){ toast('Нет яиц 🥚'); return; }
+  state.basket--;
+  closeModal('mEggs');
+  snd('pop');
+  const stage = document.getElementById('eggStage');
+  stage.hidden = false; haptic();
+  setTimeout(()=>{
+    stage.hidden = true;
+    const res = applyReward(rollEgg());
+    save(); renderAll(); showResult([res]);
+    burstAt(document.body, ['⭐','✨','🌟'], 16);
+  }, 1400);
+}
+function openAll(){
+  const n = state.basket;
+  if(n < 1){ toast('Нет яиц 🥚'); snd('fail'); return; }
+  state.basket -= n;
+  snd('pop');
+  closeModal('mEggs');
+  const res = [];
+  for(let i=0;i<n;i++) res.push(applyReward(rollEgg()));
+  save(); renderAll(); showResult(res);
+  burstAt(document.body, ['⭐','✨','🌟','🥚'], 20);
+}
+function showResult(list){
+  let goldSum = 0;
+  const rows = [];
+  const byType = {rare:[],epic:[],legend:[],ur:[]};
+  list.forEach(r=>{
+    if(r.kind==='gold'){ goldSum += r.amt; return; }
+    byType[r.b.t].push(r);
+  });
+  let html = '<h3>🎉 Что выпало!</h3>';
+  for(const t in byType){
+    byType[t].forEach(r=>{
+      const rr = RARITIES[t];
+      html += '<div class="mbird" style="background:linear-gradient(90deg,transparent,'+rr.color+'22)">'
+        + '<span class="me">'+r.b.e+'</span><div><div class="mn">'+r.b.n+'</div>'
+        + '<span class="mr" style="background:'+rr.color+'">'+rr.label+'</span>'
+        + (r.fail ? '<div class="minv">Слотов нет — птица в инвентаре 🎒</div>' : '')
+        + '</div></div>';
+    });
+  }
+  if(goldSum > 0) html += '<div class="mgold">🪙 +' + goldSum.toLocaleString('ru-RU') + ' золота</div>';
+  html += '<div class="mactions"><button class="btn green" onclick="closeModal(\'mResult\')">Забрать</button></div>';
+  const body = document.getElementById('resultBody');
+  body.innerHTML = html;
+  showModal('mResult');
+  snd('success');
+}
+
+/* ================= РЕКЛАМА ================= */
+function todayStr(){ return new Date().toDateString(); }
+function adReady(){ return state.ads.c < AD_DAILY; }
+function updateAdBtn(){
+  const btn = document.getElementById('btnAd');
+  if(adReady()){
+    btn.classList.remove('dim'); btn.textContent = '🎬 Смотреть рекламу';
+  } else {
+    btn.classList.add('dim');
+    btn.textContent = '😴 Завтра подарим ещё';
+  }
+}
+function giveAdEgg(){
+  if(state.ads.d !== todayStr()){ state.ads.d = todayStr(); state.ads.c = 0; }
+  state.ads.c++;
+  state.basket += 5;
+  save(); renderAll();
+  burstAt(document.getElementById('btnAd'), ['🥚','⭐'], 14);
+  toast('+5 яиц за рекламу 🥚');
+  snd('success');
+}
+let adSdk = null;
+try{ if(window.AdsGram) adSdk = window.AdsGram.init({id: AD_BLOCK_ID}); }catch(e){}
+function watchAd(){
+  if(!adReady()) return;
+  if(adSdk){
+    adSdk.show().then(()=>{ giveAdEgg(); haptic(); })
+      .catch(()=>{ fakeAd(); });
+  } else {
+    fakeAd();
+  }
+}
+function fakeAd(){
+  const m = document.getElementById('mAd');
+  const el = document.getElementById('adEmoji');
+  const icons = ['📺','🛍️','🍔','🚗','☕'];
+  let t = 3;
+  el.textContent = icons[Math.floor(Math.random()*icons.length)];
+  document.getElementById('adTimer').textContent = t;
+  showModal('mAd');
+  const iv = setInterval(()=>{
+    t--;
+    if(t <= 0){ clearInterval(iv); closeModal('mAd'); giveAdEgg(); haptic(); }
+    else document.getElementById('adTimer').textContent = t;
+  }, 1000);
+}
+
+/* ================= МОДАЛКИ, ТОСТЫ, ЭФФЕКТЫ ================= */
+function showModal(id){ document.getElementById(id).hidden = false; }
+function closeModal(id){ document.getElementById(id).hidden = true; }
+function toast(msg){
+  const box = document.getElementById('toasts');
+  const d = document.createElement('div');
+  d.className = 'toast'; d.textContent = msg;
+  box.appendChild(d);
+  setTimeout(()=>{ d.classList.add('out'); setTimeout(()=>d.remove(), 400); }, 1800);
+}
+function burstAt(anchor, items, count){
+  let x = window.innerWidth/2, y = window.innerHeight/2;
+  if(anchor && anchor.getBoundingClientRect){
+    const r = anchor.getBoundingClientRect();
+    x = r.left + r.width/2; y = r.top + r.height/2;
+  }
+  for(let i=0;i<count;i++){
+    const el = document.createElement('div');
+    el.className = 'pt';
+    el.textContent = items[Math.floor(Math.random()*items.length)];
+    el.style.left = x+'px'; el.style.top = y+'px';
+    el.style.setProperty('--dx', (Math.random()*240-120)+'px');
+    el.style.setProperty('--dy', (-40-Math.random()*140)+'px');
+    el.style.setProperty('--rot', (Math.random()*360-180)+'deg');
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 1100);
+  }
+}
+
+/* ================= ТАЙМЕР ================= */
+function tick(){
+  const now = Date.now();
+  let changed = false;
+  state.slots.forEach(s=>{
+    if(!s) return;
+    while(now >= s.at){ s.c += (1 + s.lvl); s.at += RARITIES[s.t].rate; changed = true; }
+  });
+  if(changed){ save(); renderTop(); }
+  updateTimers();
+  updateAdBtn();
+}
+
+/* ================= ПЕРЕКЛЮЧЕНИЕ СТРАНИЦ ================= */
+function showPage(p){
+  document.getElementById('pageFarm').hidden = p !== 'farm';
+  document.getElementById('pageShop').hidden = p !== 'shop';
+  document.getElementById('tabFarm').classList.toggle('off', p !== 'farm');
+  document.getElementById('tabShop').classList.toggle('off', p !== 'shop');
+}
+
+/* ================= СТАРТ ================= */
+load();
+renderShop();
+renderInfo();
+renderAll();
+setInterval(tick, 500);
+document.getElementById('profileBtn').onclick = () => { renderTop(); showModal('mProfile'); haptic(); };
+document.getElementById('btnEggs').onclick = () => { document.getElementById('eggsModal').textContent = state.basket; showModal('mEggs'); haptic(); };
+document.getElementById('btnCollect').onclick = collectAll;
+document.getElementById('btnOpen1').onclick = openOne;
+document.getElementById('btnOpenAll').onclick = openAll;
+document.getElementById('btnBuySlot').onclick = buySlot;
+document.getElementById('btnAd').onclick = watchAd;
+document.getElementById('btnInv').onclick = openInv;
+document.getElementById('tabFarm').onclick = () => showPage('farm');
+document.getElementById('tabShop').onclick = () => showPage('shop');
+</script>
+</body>
+</html>
